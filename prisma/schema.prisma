@@ -1,0 +1,319 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+enum UserRole {
+  ADMIN
+  SELLER
+  BUYER
+}
+
+enum DeviceType {
+  WEB
+  IOS
+  ANDROID
+  DESKTOP
+}
+
+enum VerificationChannel {
+  EMAIL
+  SMS
+  WHATSAPP
+}
+
+enum VerificationPurpose {
+  EMAIL_VERIFICATION
+  PHONE_VERIFICATION
+  PASSWORD_RESET
+  LOGIN_VERIFICATION
+}
+
+enum NotificationType {
+  SYSTEM
+  MESSAGE
+  ALERT
+  APPROVAL
+  REJECTION
+}
+
+enum NotificationPriority {
+  LOW
+  MEDIUM
+  HIGH
+  URGENT
+}
+
+enum VisitDeviceType {
+  web
+  ios
+  android
+  desktop
+}
+
+model User {
+  id                String   @id @default(uuid())
+  fullname          String
+  username          String   @unique
+  email             String   @unique
+  password          String
+  role              UserRole @default(BUYER)
+
+  emailVerifiedAt   DateTime? @map("email_verified_at")
+  isActive          Boolean  @default(true) @map("is_active")
+  lastLoginAt       DateTime? @map("last_login_at")
+
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  passwordResets    PasswordResetToken[]
+  accessTokens      UserAccessToken[]
+  devices           UserDevice[]
+  sessions          Session[]
+  mfa               UserMfa?
+  verificationCodes VerificationCode[]
+  passwordHistory   PasswordHistory[]
+  notifications     Notification[]
+  auditLogs         AuditLog[]
+
+  @@index([username])
+  @@index([email])
+  @@index([isActive])
+  @@map("users")
+}
+
+model PasswordResetToken {
+  id         String   @id @default(uuid())
+  userId     String
+
+  token      String
+  expiresAt  DateTime
+  isUsed     Boolean  @default(false)
+  usedAt     DateTime?
+
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user       User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model UserAccessToken {
+  id          String      @id @default(uuid())
+  userId      String      @map("user_id")
+
+  name        String
+  token       String      @unique
+  abilities   Json?
+
+  lastUsedAt  DateTime?
+  expiresAt   DateTime?
+
+  deviceId    String?
+  deviceName  String?
+  deviceType  DeviceType  @default(WEB)
+
+  isRevoked   Boolean     @default(false)
+  revokedAt   DateTime?
+
+  createdAt   DateTime    @default(now()) @map("created_at")
+  updatedAt   DateTime    @updatedAt @map("updated_at")
+
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([token])
+  @@index([isRevoked])
+  @@map("user_access_tokens")
+}
+
+model UserDevice {
+  id          String      @id @default(uuid())
+  userId      String      @map("user_id")
+
+  deviceId    String      @unique
+  fingerprint String?
+  deviceName  String?
+  deviceType  DeviceType  @default(WEB)
+
+  ipAddress   String?
+  lastSeenAt  DateTime?
+  isTrusted   Boolean     @default(false)
+
+  createdAt   DateTime    @default(now()) @map("created_at")
+
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_devices")
+}
+
+model Session {
+  id          String    @id 
+  userId      String      @map("user_id")   
+
+  deviceId    String?  
+  ipAddress   String?   
+  userAgent   String?   
+
+  payload     Json?
+
+  loginAt     DateTime  @default(now())
+  lastSeenAt  DateTime  @default(now())
+  expiresAt   DateTime?
+
+  isActive    Boolean   @default(true)
+
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isActive])
+  @@map("sessions")
+}
+
+model UserMfa {
+  id           String    @id @default(uuid())
+  userId       String    @unique
+
+  secret       String    
+  backupCodes  Json?
+
+  isEnabled    Boolean   @default(false)
+  enabledAt    DateTime?
+
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  user         User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_mfa")
+}
+
+model VerificationCode {
+  id          String                 @id @default(uuid())
+  userId      String      @map("user_id")
+
+  code        String
+  channel     VerificationChannel
+  purpose     VerificationPurpose
+
+  recipient   String
+
+  attempts    Int                    @default(0)
+
+  isUsed      Boolean                @default(false)
+  usedAt      DateTime?
+
+  expiresAt   DateTime
+  createdAt   DateTime               @default(now()) @map("created_at")
+
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([code])
+  @@index([expiresAt])
+  @@map("verification_codes")
+}
+
+model PasswordHistory {
+  id          String    @id @default(uuid())
+  userId      String      @map("user_id")   
+
+  password    String    
+  changedAt   DateTime  @default(now())
+
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, changedAt])
+  @@index([userId])
+  @@map("password_history")
+}
+
+model Notification {
+  id          String                 @id @default(uuid())
+  userId      String      @map("user_id")                
+
+  title       String?                
+  body        String?                
+
+  type        NotificationType       @default(SYSTEM)
+  priority    NotificationPriority   @default(MEDIUM)
+
+  metadata    Json?
+
+  isRead      Boolean                @default(false)
+  readAt      DateTime?
+
+  expiresAt   DateTime?
+  createdAt   DateTime               @default(now()) @map("created_at")
+
+  user        User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([isRead])
+  @@map("notifications")
+}
+
+model AuditLog {
+  id            String    @id @default(uuid())
+  userId        String?  
+
+  action        String    
+
+  resourceType  String?
+  resourceId    String?  
+
+  oldValues     Json?
+  newValues     Json?
+
+  ipAddress     String?   
+  userAgent     String?   
+
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  user          User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([action])
+  @@map("audit_logs")
+}
+
+model Visit {
+  id              String          @id @default(uuid())
+
+  route           String?
+  ipAddress       String?         @map("ip_address")
+  userAgent       String?         @map("user_agent")
+
+  deviceId        String?         @map("device_id")
+  deviceName      String?         @map("device_name")
+  deviceType      VisitDeviceType @default(web) @map("device_type")
+
+  browser         String?
+  browserVersion  String?         @map("browser_version")
+
+  isMobile        Boolean         @default(false) @map("is_mobile")
+  isTablet        Boolean         @default(false) @map("is_tablet")
+  isDesktop       Boolean         @default(false) @map("is_desktop")
+
+  country         String?
+  city            String?
+
+  latitude        Decimal?
+  longitude       Decimal?
+
+  createdAt       DateTime        @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("visits")
+}
