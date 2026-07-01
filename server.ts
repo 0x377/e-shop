@@ -4,6 +4,7 @@ import http from "http";
 import config from "./config";
 import schema from "./graphql/schema";
 import resolvers from "./graphql/resolver";
+import authRouter from "./routes/auth";
 
 (async () => {
   const app: Express = express();
@@ -11,17 +12,33 @@ import resolvers from "./graphql/resolver";
   app.use(express.json());
   app.use(express.urlencoded({ extended: true }));
 
-  // Choose type of api GraphQL & REST
-  if (config.app.typeapi === "GraphQL") {
-    app.use(
-      "/graphql",
-      graphqlHTTP({ schema, rootValue: resolvers, graphiql: true }),
-    );
-  } else {
-    app.use("/test", (req, res) =>
-      res.status(200).json({ success: true, message: "OK" }),
-    );
-  }
+  // healthz api is test server running normals ...
+  app.use("/healthz", (req, res) => {
+    return res.status(200).json({ success: true, message: "OK" });
+  });
+
+  // graphql: GraphQL API all fetures and function
+  app.use(
+    "/graphql",
+    graphqlHTTP({
+      schema,
+      rootValue: resolvers,
+      graphiql: config.app.env === "development",
+    }),
+  );
+
+  // auth: REST API
+  app.use("/auth", authRouter);
+
+  // ws: REST API
+  app.use("/ws", (req, res) =>
+    res.status(200).json({ success: true, message: "OK" }),
+  );
+
+  // api: REST API
+  app.use("/api", (req, res) =>
+    res.status(200).json({ success: true, message: "OK" }),
+  );
 
   if (config.app.env === "production") {
     const server = http.createServer(app);
