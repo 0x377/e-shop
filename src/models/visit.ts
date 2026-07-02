@@ -16,3 +16,7 @@ export interface Visit {
   longitude: string;
   created_at: Date;
 }
+
+export interface VisitFunction {
+  createVisit(visit: Visit): void;
+}
