@@ -18,6 +18,10 @@ export interface User {
   updated_at: Date;
 }
 
+export interface UserFunction {
+  createUser(user: User): void;
+}
+
 export interface PasswordResetTokens {
   id: string;
   user_id: string;
@@ -26,4 +30,14 @@ export interface PasswordResetTokens {
   is_used: boolean;
   used_at: Date | null;
   created_at: Date;
+}
+
+export interface UserAccessTokens {
+  id: string;
+  user_id: string;
+  name: string;
+  token: string;
+  abilities: JSON;
+  last_used_at: Date;
+  expires_at: Date;
 }
