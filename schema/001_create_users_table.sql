@@ -122,7 +122,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 
 -- Create user mfa table
 CREATE TABLE IF NOT EXISTS user_mfa (
-id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
+    id CHAR(36) PRIMARY KEY DEFAULT (UUID()),
     user_id CHAR(36) NOT NULL UNIQUE,
 
     secret VARCHAR(255) NOT NULL,
@@ -180,7 +180,7 @@ CREATE TABLE IF NOT EXISTS password_history (
     INDEX idx_user_changed (user_id, changed_at),
     INDEX idx_is_current (is_current),
     INDEX idx_ph_user(user_id),
-    
+
     CONSTRAINT fk_password_history_user FOREIGN KEY (user_id) REFERENCES users(id)
         ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

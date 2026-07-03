@@ -4,13 +4,6 @@ enum Role {
   BUYER = "BUYER",
 }
 
-enum DevType {
-  WEB = "WEB",
-  IOS = "IOS",
-  ANDROID = "ANDROID",
-  DESKTOP = "DESKTOP",
-}
-
 export interface User {
   id: string;
   fullname: string;
@@ -18,11 +11,12 @@ export interface User {
   email: string;
   password: string;
   role: Role;
-  email_verified_at: Date | null;
   active: boolean;
+  email_verified_at: Date | null;
+  password_changed_at: Date | null;
   last_login_at: Date | null;
   created_at: Date;
-  updated_at: Date;
+  updated_at: Date | null;
 }
 
 export type UserCreated = Pick<
@@ -49,38 +43,33 @@ export interface UserFunction {
   getAllUsers(): Promise<User[]>;
 }
 
-export interface PasswordResetToken {
-  id: string;
+export interface UserAccessToken {
   user_id: string;
+  name: string;
   token: string;
-  expires_at: Date | null;
-  is_used: boolean;
+  expires_at: Date;
+  created_at: Date;
+}
+
+export interface UserAccessTokenFunction {
+  createUserAccessToken(uat: UserAccessToken): Promise<void>;
+  getUserAccessToken(userId: string): Promise<UserAccessToken>;
+}
+
+export interface Code {
+  user_id: string;
+  code: string;
+  expires_at: Date;
+  is_used: boolean | null;
   used_at: Date | null;
   created_at: Date;
 }
 
-export interface PasswordResetTokenFunction {
-  createPasswordResetToken(prt: PasswordResetToken): void;
-}
+export type CodeCreate = Pick<Code, "user_id" | "code" | "expires_at">;
+export type CodeUpdate = Pick<Code, "is_used" | "used_at">;
 
-export interface UserAccessToken {
-  id: string;
-  user_id: string;
-  name: string;
-  token: string;
-  abilities: JSON;
-  last_used_at: Date;
-  expires_at: Date;
-  device_id: string;
-  device_name: string;
-  device_type: DevType;
-  is_revoked: boolean;
-  revoked_at: Date;
-  created_at: Date;
-  updated_at: Date;
-}
-
-export interface UserAccessTokenFunction {
-  createUserAccessToken(uat: UserAccessToken): void;
-  updateUserAccessToken(uat: UserAccessToken): void;
+export interface CodeFunction {
+  createCode(cd: CodeCreate): Promise<void>;
+  uodateCode(userId: string, code: string, cd: CodeUpdate): Promise<void>;
+  getCode(userId: string, code: string): Promise<Code>;
 }

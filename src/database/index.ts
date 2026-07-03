@@ -11,6 +11,10 @@ import {
   UserUpdated,
   UpCondationUser,
   User,
+  Code,
+  CodeCreate,
+  CodeUpdate,
+  UserAccessToken,
 } from "../models/user";
 import { Visit } from "../models/visit";
 
@@ -22,15 +26,13 @@ export class Database implements Models {
 
   public async openDB(): Promise<void> {
     this.db = await sqliteOpen({
-      filename: path.join(__dirname, "..", "..", "storage", "database.sqlite"),
+      filename: path.join(__dirname, "database.sqlite"),
       driver: sqlite3.Database,
     });
 
     await this.db.exec("PRAGMA foreign_keys = ON;");
 
     await this.db.migrate({
-      force: false,
-      table: "__migrations__",
       migrationsPath: path.join(__dirname, "migrations"),
     });
   }
@@ -75,27 +77,55 @@ export class Database implements Models {
       ],
     );
   }
+
   updateUser(updata: UserUpdated, con: UpCondationUser): Promise<void> {
     throw new Error("Method not implemented.");
   }
+
   getUserById(id: string): Promise<User | undefined> {
     throw new Error("Method not implemented.");
   }
+
   getUserByUsername(username: string): Promise<User | undefined> {
     throw new Error("Method not implemented.");
   }
+
   getUserByEmail(email: string): Promise<User | undefined> {
     throw new Error("Method not implemented.");
   }
+
   getAllUsers(): Promise<User[]> {
     throw new Error("Method not implemented.");
   }
+
+  createUserAccessToken(uat: UserAccessToken): Promise<void> {
+    throw new Error("Method not implemented.");
+  }
+
+  getUserAccessToken(userId: string): Promise<UserAccessToken> {
+    throw new Error("Method not implemented.");
+  }
+
+  createCode(cd: CodeCreate): Promise<void> {
+    throw new Error("Method not implemented.");
+  }
+
+  uodateCode(userId: string, code: string, cd: CodeUpdate): Promise<void> {
+    throw new Error("Method not implemented.");
+  }
+
+  getCode(userId: string, code: string): Promise<Code> {
+    throw new Error("Method not implemented.");
+  }
+
   createCategory(category: Category): void {
     throw new Error("Method not implemented.");
   }
+
   createProduct(product: Product): void {
     throw new Error("Method not implemented.");
   }
+
   createVisit(visit: Visit): void {
     throw new Error("Method not implemented.");
   }
